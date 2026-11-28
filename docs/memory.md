@@ -4,6 +4,14 @@
 
 ---
 
+## Session 4 (2026-11-28) — keyless data + UI overhaul
+- **MediaStack replaced as the live source** by free, keyless feeds: `src/lib/api/free-news.ts` (network/orchestration) + `src/lib/api/feed-parse.ts` (pure RSS/Atom/Google News/HN parser, no deps) + `src/lib/config/sources.ts` (feeds per vertical, Google News query fallback per vertical, HN for ai-tech). MediaStack code kept but unused; `MEDIA_STACK` now optional. `REVALIDATE_SECONDS` default 900.
+- Pagination is in-memory over a ≤60-story pool per vertical. Search = Google News RSS + HN Algolia, vertical guessed by keywords (`guessVertical`).
+- UI: global sticky `SiteHeader` (section pills, trending, search, theme icon toggle) + `SiteFooter` in layout; home = hero + "Latest" list + rails (lead + 4, "See all"); category = hero + rows + sections sidebar; `StoryImage` client fallback panel for missing/hot-link-blocked images; relative times (`timeAgo`); skeleton `loading.tsx` for home (route group `(home)`) and trending; `EmptyState`.
+- Home/trending call `connection()` (request-time render; feeds still fetch-cached). `[category]` has `dynamicParams = false`.
+- Known: unknown `/[slug]` renders the 404 UI (noindex) but with HTTP 200 in prod (streamed metadata) — pre-existing Next 16 behavior, not fixed.
+- Tests: 71 green (feed parsing fixtures, provider merge/failure/pagination with mocked fetch, timeAgo). Live feeds could not be hit from the cloud sandbox (network policy); verified with a mocked fetch.
+
 ## Status (last updated: 2026-09-20 — session 3)
 
 **Project:** Signal — AI-assisted news platform, 7 verticals, $0/mo stack.

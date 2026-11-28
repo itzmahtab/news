@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Fraunces, Public_Sans } from "next/font/google";
 import { env } from "@/lib/env";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -23,7 +25,8 @@ export const metadata: Metadata = {
     default: "Signal",
     template: "%s — Signal",
   },
-  description: "Original, attributed news across seven verticals.",
+  description:
+    "Live headlines across seven verticals from free public feeds, linking to original reporting.",
   openGraph: {
     siteName: "Signal",
     type: "website",
@@ -39,7 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {children}
+        <SiteHeader />
+        <div className="flex grow flex-col">{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

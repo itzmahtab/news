@@ -1,30 +1,53 @@
 import { cn } from "cn";
-import type { NewsItem } from "@/lib/api/mediastack";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-
-function publishedTime(publishedAt: string | null): string {
-  if (!publishedAt) return "";
-  const date = new Date(publishedAt);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-}
+import type { NewsItem } from "@/lib/types";
+import { timeAgo } from "@/lib/news";
+import { StoryImage } from "@/components/site/story-image";
 
 interface NewsCardProps {
   item: NewsItem;
   categoryName: string;
   color: string;
-  layout?: "card" | "row";
+  layout?: "card" | "row" | "compact";
   label?: string;
+  index?: number;
+}
+
+function Meta({
+  item,
+  label,
+  color,
+}: {
+  item: NewsItem;
+  label: string;
+  color: string;
+}) {
+  const ago = timeAgo(item.publishedAt);
+  return (
+    <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <span className="flex shrink-0 items-center gap-1.5 font-medium text-foreground/80">
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: color }}
+        />
+        {label}
+      </span>
+      {item.sourceName ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <span className="truncate">{item.sourceName}</span>
+        </>
+      ) : null}
+      {ago ? (
+        <>
+          <span aria-hidden="true">·</span>
+          <time className="shrink-0" dateTime={item.publishedAt ?? undefined}>
+            {ago}
+          </time>
+        </>
+      ) : null}
+    </div>
+  );
 }
 
 export function NewsCard({
@@ -33,88 +56,87 @@ export function NewsCard({
   color,
   layout = "card",
   label,
+  index,
 }: NewsCardProps) {
   const displayLabel = label ?? categoryName;
+  const linkProps = {
+    href: item.url,
+    target: "_blank",
+    rel: "noopener noreferrer",
+  } as const;
+
+  if (layout === "compact") {
+    return (
+      <a {...linkProps} className="group flex gap-4 py-3">
+        {index !== undefined ? (
+          <span className="w-8 shrink-0 font-heading text-2xl font-semibold leading-none text-muted-foreground/60 tabular-nums">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        ) : null}
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h3 className="line-clamp-3 font-heading text-base font-medium leading-snug transition-colors group-hover:text-foreground/70">
+            {item.title}
+          </h3>
+          <Meta item={item} label={displayLabel} color={color} />
+        </div>
+      </a>
+    );
+  }
 
   if (layout === "row") {
     return (
       <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block"
+        {...linkProps}
+        className="group flex flex-col gap-4 border-b border-border/30 py-5 last:border-b-0 sm:flex-row"
       >
-        <Card size="sm" className="flex-col border-l-2 sm:flex-row">
-          {item.image ? (
-            <img
-              src={item.image}
-              alt=""
-              loading="lazy"
-              className="aspect-video w-full object-cover sm:aspect-auto sm:w-44 sm:shrink-0"
-            />
-          ) : null}
-          <div className="flex grow flex-col gap-2 p-(--card-spacing)">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-medium" style={{ color }}>
-                {displayLabel}
-              </span>
-              <span className="line-clamp-1">{item.sourceName}</span>
-              {publishedTime(item.publishedAt) ? (
-                <time dateTime={item.publishedAt ?? undefined}>
-                  {publishedTime(item.publishedAt)}
-                </time>
-              ) : null}
-            </div>
-            <CardTitle className="line-clamp-2 font-heading text-base sm:text-lg">
-              {item.title}
-            </CardTitle>
-            <CardDescription className="line-clamp-2">
+        <StoryImage
+          src={item.image}
+          color={color}
+          label={displayLabel}
+          className="aspect-video w-full shrink-0 rounded-sm sm:aspect-[4/3] sm:w-48"
+        />
+        <div className="flex min-w-0 grow flex-col gap-2">
+          <Meta item={item} label={displayLabel} color={color} />
+          <h3 className="line-clamp-2 font-heading text-lg font-semibold leading-snug tracking-tight transition-colors group-hover:text-foreground/70 sm:text-xl">
+            {item.title}
+          </h3>
+          {item.description ? (
+            <p className="line-clamp-2 text-sm text-muted-foreground">
               {item.description}
-            </CardDescription>
-          </div>
-        </Card>
+            </p>
+          ) : null}
+        </div>
       </a>
     );
   }
 
   return (
     <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block h-full"
+      {...linkProps}
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-sm bg-card ring-1 ring-foreground/10 transition-all",
+        "hover:-translate-y-0.5 hover:shadow-lg hover:ring-foreground/20 motion-reduce:hover:translate-y-0",
+      )}
     >
-      <Card
-        size="sm"
-        className="h-full border-l-2"
-        style={{ borderLeftColor: color }}
-      >
-        {item.image ? (
-          <img
-            src={item.image}
-            alt=""
-            loading="lazy"
-            className="aspect-video w-full object-cover"
-          />
-        ) : null}
-        <CardContent className="flex grow flex-col gap-2">
-          <CardTitle className="line-clamp-3 font-heading">
-            {item.title}
-          </CardTitle>
-          <CardDescription className="line-clamp-2">
+      <div className="overflow-hidden">
+        <StoryImage
+          src={item.image}
+          color={color}
+          label={displayLabel}
+          className="aspect-video w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+        />
+      </div>
+      <div className="flex grow flex-col gap-2 p-4">
+        <Meta item={item} label={displayLabel} color={color} />
+        <h3 className="line-clamp-3 font-heading text-base font-semibold leading-snug tracking-tight">
+          {item.title}
+        </h3>
+        {item.description ? (
+          <p className="line-clamp-2 text-sm text-muted-foreground">
             {item.description}
-          </CardDescription>
-        </CardContent>
-        <CardFooter className="gap-2 text-xs text-muted-foreground">
-          <Badge variant="secondary">{displayLabel}</Badge>
-          <span className="line-clamp-1">{item.sourceName}</span>
-          {publishedTime(item.publishedAt) ? (
-            <time dateTime={item.publishedAt ?? undefined}>
-              {publishedTime(item.publishedAt)}
-            </time>
-          ) : null}
-        </CardFooter>
-      </Card>
+          </p>
+        ) : null}
+      </div>
     </a>
   );
 }

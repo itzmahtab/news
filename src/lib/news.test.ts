@@ -55,3 +55,16 @@ describe("rankByRecency", () => {
     expect(rankByRecency(items)).toBe(new Date("2026-09-20T01:00:00Z").getTime());
   });
 });
+describe("timeAgo", () => {
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  it("formats relative buckets", async () => {
+    const { timeAgo } = await import("@/lib/news");
+    expect(timeAgo(null, now)).toBe("");
+    expect(timeAgo("garbage", now)).toBe("");
+    expect(timeAgo("2026-11-28T11:59:40Z", now)).toBe("just now");
+    expect(timeAgo("2026-11-28T11:15:00Z", now)).toBe("45m ago");
+    expect(timeAgo("2026-11-28T09:00:00Z", now)).toBe("3h ago");
+    expect(timeAgo("2026-11-26T12:00:00Z", now)).toBe("2d ago");
+    expect(timeAgo("2026-10-01T12:00:00Z", now)).toBe("Oct 1");
+  });
+});

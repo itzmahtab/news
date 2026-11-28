@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Signal
 
-## Getting Started
+Live headlines across seven verticals (AI & tech, jobs, markets, sports,
+celebrity, movies, anime), built on Next.js 16 — powered entirely by
+**free, keyless public sources**:
 
-First, run the development server:
+- Publisher RSS/Atom feeds (The Verge, Ars Technica, TechCrunch, BBC, CNBC,
+  ESPN, Variety, Deadline, Anime News Network, …) — see `src/lib/config/sources.ts`
+- Google News RSS (per-vertical safety net + search)
+- Hacker News via the Algolia API (tech vertical + search)
+
+No API keys or accounts are required.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional `.env`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+SITE_URL=https://your-domain.com   # canonical/OG/sitemap URLs
+REVALIDATE_SECONDS=900             # feed cache lifetime (default 15 min)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Test & build
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm test
+pnpm build
+```
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import the GitHub repo at https://vercel.com/new — the defaults (Next.js,
+`pnpm build`) work as-is. Set `SITE_URL` to your production URL in the
+project's Environment Variables.

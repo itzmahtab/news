@@ -1,16 +1,8 @@
 import { z } from "zod";
 import type { MediaStackCategory, VerticalSlug } from "@/lib/config/categories";
 
-export interface NewsItem {
-  url: string;
-  title: string;
-  description: string;
-  sourceName: string;
-  publishedAt: string | null;
-  image: string | null;
-  category: VerticalSlug;
-  mediaStackCategory: string | null;
-}
+export type { NewsItem } from "@/lib/types";
+import type { NewsItem } from "@/lib/types";
 
 export interface RawArticle {
   title: string;
