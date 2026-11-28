@@ -2,7 +2,7 @@
 
 A bilingual (English / বাংলা) zine-style blog with an editorial admin panel and built-in monitoring, running entirely on Cloudflare's edge.
 
-**Live:** https://blog.coutechnova.xyz · **Admin:** https://blog.coutechnova.xyz/admin
+**Live:** https://blog.mahtabmahi.me · **Admin:** https://blog.mahtabmahi.me/admin
 
 The design follows the Risograph Zine system: paper `#FDFBF6`, ink `#1C1C5E`, fluorescent pink `#E63E85`, riso blue `#0078BF`, yellow `#FFE800` and mint `#00A95C`. It uses Work Sans, Hind Siliguri for Bangla and JetBrains Mono, with grain overlays, multiply blending, misregistered headlines and offset "second plate" shadows.
 
@@ -119,6 +119,12 @@ The admin UI itself is bilingual. Use the বাংলা / English button in th
 - `/llms.txt`, `/humans.txt`, `/.well-known/security.txt` and `/manifest.webmanifest`
 
 ---
+
+## Domain
+
+- **Canonical:** `blog.mahtabmahi.me`. The domain is registered at Namecheap, and DNS is on Cloudflare (nameservers `jill.ns.cloudflare.com` and `matias.ns.cloudflare.com`). The blog is attached as a Workers Custom Domain.
+- **Other records:** `mahtabmahi.me` and `www` still point to Vercel (DNS-only, not proxied). Namecheap email forwarding (MX and SPF) was kept.
+- **Legacy host:** `blog.coutechnova.xyz` sends a 301 redirect to the same path on the canonical host (`LEGACY_HOSTS` in `src/proxy.ts`).
 
 ## Development
 

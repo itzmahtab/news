@@ -23,10 +23,12 @@
     { "binding": "MEDIA", "bucket_name": "kalikagoj-media" }
   ],
   "routes": [
+    { "pattern": "blog.mahtabmahi.me", "custom_domain": true },
+    // Legacy host: kept attached so old links 301-redirect (see src/proxy.ts).
     { "pattern": "blog.coutechnova.xyz", "custom_domain": true }
   ],
   "vars": {
-    "SITE_URL": "https://blog.coutechnova.xyz"
+    "SITE_URL": "https://blog.mahtabmahi.me"
   },
   // Secrets (set with `wrangler secret put`): HASH_SALT, SETUP_TOKEN
   "observability": { "enabled": true, "head_sampling_rate": 1 },

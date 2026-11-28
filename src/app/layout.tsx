@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], 
 const themeInit = `(function(){try{var t=localStorage.getItem("kk-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "https://blog.coutechnova.xyz"),
+  metadataBase: new URL(process.env.SITE_URL || "https://blog.mahtabmahi.me"),
   title: { default: "Kali o Kagoj", template: "%s · Kali o Kagoj" },
   description: "A bilingual zine-style blog about independent print, design, technology and culture.",
   icons: { icon: "/icon.svg" },

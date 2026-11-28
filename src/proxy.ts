@@ -3,6 +3,9 @@ import { LOCALE_COOKIE, defaultLocale, isLocale, negotiateLocale } from "./lib/i
 
 const SESSION_COOKIES = ["__Host-kk_session", "kk_session"];
 
+/** Old hostnames that permanently redirect to the canonical SITE_URL host. */
+const LEGACY_HOSTS = new Set(["blog.coutechnova.xyz"]);
+
 function buildCsp(nonce: string, isDev: boolean) {
   return [
     `default-src 'self'`,
@@ -24,6 +27,13 @@ function buildCsp(nonce: string, isDev: boolean) {
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isDev = process.env.NODE_ENV === "development";
+
+  // 0) Legacy domain → canonical domain (keeps path + query, 301 for SEO).
+  // On Workers the Host header is normalised to SITE_URL; request.url keeps the real hostname.
+  if (LEGACY_HOSTS.has(new URL(request.url).hostname)) {
+    const target = new URL(pathname + search, process.env.SITE_URL || "https://blog.mahtabmahi.me");
+    return NextResponse.redirect(target, 301);
+  }
 
   // 1) Bare root → language-prefixed home (cookie, then Accept-Language).
   if (pathname === "/") {
