@@ -8,6 +8,37 @@ import { SignalStrip, type StripItem } from "@/components/site/signal-strip";
 import { FeaturedStory } from "@/components/site/featured-story";
 import { NewsCard } from "@/components/site/news-card";
 import { EmptyState } from "@/components/site/empty-state";
+import Link from "next/link";
+import { guides } from "@/lib/guides";
+import { GuideCard } from "@/components/site/guide-card";
+
+function GuidesShowcase() {
+  return (
+    <section aria-labelledby="guides-heading" className="flex flex-col gap-5 rounded-sm bg-[#2f6b45]/[0.06] p-5 ring-1 ring-[#2f6b45]/20 sm:p-8 dark:bg-[#2f6b45]/15">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#2f6b45] dark:text-[#7cc49a]">
+            Study abroad, fully funded
+          </p>
+          <h2 id="guides-heading" className="font-heading text-2xl font-semibold tracking-tight md:text-3xl">
+            Scholarship guides for Europe & the USA
+          </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            In-depth, free guides to DAAD, Erasmus Mundus, Fulbright, Chevening, funded PhDs and winning applications.
+          </p>
+        </div>
+        <Link href="/guides" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+          All {guides.length} guides →
+        </Link>
+      </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {guides.slice(0, 3).map((guide) => (
+          <GuideCard key={guide.slug} guide={guide} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export const metadata: Metadata = {
   title: { absolute: "Signal — news, markets, sports, culture & scholarships" },
@@ -26,7 +57,8 @@ export default async function Home() {
 
   if (active.length === 0) {
     return (
-      <main className="mx-auto flex w-full max-w-6xl grow flex-col px-4 py-16 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl grow flex-col gap-14 px-4 py-16 sm:px-6">
+        <GuidesShowcase />
         <EmptyState />
       </main>
     );
@@ -90,6 +122,8 @@ export default async function Home() {
             </div>
           </aside>
         </section>
+
+        <GuidesShowcase />
 
         {sorted.map(({ category, items }) => (
           <CategoryRail

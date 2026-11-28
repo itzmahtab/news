@@ -23,12 +23,16 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: CategoryPageProps): Promise<Metadata> {
   const { category: slug } = await params;
   const category = categories.find((c) => c.slug === slug);
   if (!category) return {};
 
+  const { page } = await searchParams;
+  const paged = Number(page) > 1;
   return {
+    ...(paged ? { robots: { index: false, follow: true } } : {}),
     title: category.name,
     description: category.description,
     alternates: {
@@ -78,6 +82,22 @@ export default async function CategoryPage({
         </h1>
         <p className="mt-1 text-muted-foreground">{category.description}</p>
       </header>
+
+      {category.slug === "scholarships" ? (
+        <Link
+          href="/guides"
+          className="flex flex-col gap-1 rounded-sm bg-[#2f6b45] p-5 text-white transition-opacity hover:opacity-95 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="block font-heading text-xl font-semibold">
+              New to scholarships? Start with our free guides →
+            </span>
+            <span className="text-sm text-white/80">
+              DAAD, Erasmus Mundus, Fulbright, Chevening, funded PhDs, SOPs and recommendation letters.
+            </span>
+          </span>
+        </Link>
+      ) : null}
 
       {items.length > 0 ? (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_280px]">

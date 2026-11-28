@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Flame } from "lucide-react";
+import { Search, Flame, GraduationCap } from "lucide-react";
 import { categories } from "@/lib/config/categories";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 
@@ -25,6 +25,13 @@ export function SiteHeader() {
           <span className="hidden text-xs text-muted-foreground lg:inline">{today}</span>
         </Link>
         <div className="flex items-center gap-1 sm:gap-3">
+          <Link
+            href="/guides"
+            className="flex items-center gap-1.5 rounded-sm px-2 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <GraduationCap className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Guides</span>
+          </Link>
           <Link
             href="/trending"
             className="flex items-center gap-1.5 rounded-sm px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"

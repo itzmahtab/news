@@ -29,3 +29,15 @@ export function timeAgo(publishedAt: string | null, now = Date.now()): string {
     day: "numeric",
   });
 }
+
+/** "November 28, 2026" for ISO dates (UTC, so it never shifts a day). */
+export function formatDate(iso: string): string {
+  const date = new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

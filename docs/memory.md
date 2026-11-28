@@ -15,6 +15,8 @@
 - **8th section `scholarships`** (fully funded study in Europe/USA): scholarship-site WordPress feeds + Google News; `mustMatch` filters (study terms AND Europe/USA terms) on publisher feeds; `maxAgeDays: 60`.
 - **Deployed** to Vercel project `signal-news` → https://signal-news-bice.vercel.app (CLI deploy, not yet Git-connected). `SITE_URL` set in Vercel production env.
 
+- **AdSense/SEO pass:** `/guides` blog (11 original guides in `src/content/guides/*.ts`, tiny Markdown renderer `lib/guides/markdown.ts`, pagination `/guides/page/[n]`, tags `/guides/tag/[tag]`, TOC/FAQ/related, Article+FAQPage+Breadcrumb JSON-LD, per-guide OG images), trust pages (about/contact/privacy-policy/terms/disclaimer/editorial-policy), `feed.xml`, `ads.txt` (from `NEXT_PUBLIC_ADSENSE_CLIENT`), manifest + icons, Organization/WebSite JSON-LD in layout, verification env vars, robots disallows /search, sitemap covers everything. Env vars documented in README. Contact page uses `CONTACT_EMAIL` env (unset → only GitHub issues link).
+
 ## Status (last updated: 2026-09-20 — session 3)
 
 **Project:** Signal — AI-assisted news platform, 7 verticals, $0/mo stack.
