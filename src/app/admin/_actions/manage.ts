@@ -267,12 +267,19 @@ export async function saveSettingsAction(fd: FormData) {
   });
   if (!p.success) redirect("/admin/settings?error=1");
   const db = await getDB();
-  await db.batch(
-    Object.entries(p.data).map(([k, v]) =>
+  const unsplashKey = String(fd.get("unsplash_access_key") ?? "").trim();
+  const clearUnsplash = fd.get("unsplash_clear") === "on";
+  await db.batch([
+    ...(clearUnsplash
+      ? [db.prepare("DELETE FROM settings WHERE key = 'unsplash_access_key'")]
+      : /^[A-Za-z0-9_-]{20,100}$/.test(unsplashKey)
+        ? [db.prepare("INSERT INTO settings (key, value) VALUES ('unsplash_access_key', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(unsplashKey)]
+        : []),
+    ...Object.entries(p.data).map(([k, v]) =>
       db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, String(v)),
     ),
-  );
-  await audit(user, "settings.update", "settings");
+  ]);
+  await audit(user, "settings.update", "settings", undefined, { unsplash: clearUnsplash ? "cleared" : unsplashKey ? "updated" : "unchanged" });
   redirect("/admin/settings?saved=1");
 }
 
@@ -323,4 +330,19 @@ export async function clearErrorsAction() {
   await (await getDB()).prepare("DELETE FROM error_logs").run();
   await audit(user, "monitoring.clear_errors");
   redirect("/admin/monitoring?purged=1");
+}
+
+/* ---- Unsplash picker --------------------------------------------- */
+
+/** Pin a specific Unsplash photo so `unsplash:pick-<id>` always shows it. */
+export async function pinUnsplashAction(fd: FormData) {
+  const user = await gate("media:upload");
+  const id = String(fd.get("id") ?? "");
+  const back = String(fd.get("back") ?? "/admin/media");
+  if (!/^[A-Za-z0-9_-]{5,40}$/.test(id)) redirect("/admin/media?error=1");
+  const { pinUnsplashPhoto } = await import("@/lib/unsplash");
+  const ref = await pinUnsplashPhoto(id);
+  await audit(user, "unsplash.pin", "media", id);
+  const base = back.startsWith("/admin/media") ? back.split("#")[0] : "/admin/media";
+  redirect(`${base}${base.includes("?") ? "&" : "?"}picked=${encodeURIComponent(ref ?? "")}`);
 }

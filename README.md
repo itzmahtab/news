@@ -55,6 +55,38 @@ The design follows the Risograph Zine system: paper `#FDFBF6`, ink `#1C1C5E`, fl
 - The UI is translated through `src/lib/i18n/dictionaries.ts` (public) and `src/lib/i18n/admin.ts` (admin). A unit test fails if a Bangla key is missing.
 - Bangla digits and dates come from `Intl` with `bn-BD`. Bangla text uses Hind Siliguri at 1.75 line height and no letter-spacing.
 
+### Search
+
+- **Index.** An SQLite FTS5 index with the trigram tokenizer (`post_search`, migration `0004`). Triggers on `post_translations` keep it in sync, so it is updated whichever way a post is written: the admin editor, the publishing script or raw SQL.
+- **Languages.** Trigrams match substrings in any script, so Bangla searches work exactly like English ones, including partial words.
+- **Ranking.** Results are ranked with `bm25`: the title counts ×10, the excerpt ×4 and the body ×1.
+- **Query syntax.** You can use `"exact phrases"` and `-excluded` words. Words shorter than 3 characters fall back to `LIKE`.
+- **Results page.** Matches in titles and snippets are highlighted; the snippets are escaped first, so they can't inject HTML. You can filter by section (with result counts per section) and by tag, sort by best match, newest or oldest, and page through numbered results.
+- **Live suggestions.** `GET /api/search?q=…&lang=bn` powers the search box. It is debounced, works with arrow keys and Enter, follows the ARIA combobox pattern, and is rate-limited.
+
+### Blog index and pagination
+
+- `/[lang]/blog` lists every post, with filters for section (with counts), tag, year and sort (newest, oldest, most read, A–Z).
+- The blog, section, tag and search pages share numbered pagination (`1 … 4 5 [6] 7 8 … 20`).
+- Paginated pages get their own canonical URLs. Filtered views are `noindex,follow`, and pages past the end return 404.
+
+### Unsplash images
+
+- **Inline images.** Write `![Alt text](unsplash:research-library-books)` in a post body. The keywords are searched through the Unsplash API, and the first good landscape photo is used.
+- **Cover images.** Set the post's cover to `unsplash:keywords` and it is resolved the same way.
+- **Exact photos.** Admin → Media → *Find on Unsplash* lets you search, choose a specific photo, and get an `unsplash:pick-<id>` code that always shows that photo.
+- **Caching.** Each chosen photo is cached in D1 (`unsplash_cache`), so it never changes and API calls stay low. Images load directly from `images.unsplash.com`, and each one gets a *Photo by … on Unsplash* credit, as Unsplash's API guidelines require.
+- **Key.** Set the Worker secret `UNSPLASH_ACCESS_KEY`, or paste the key in Admin → Settings. Without a key, readers see a riso placeholder instead of a broken image.
+
+### Publishing Markdown files
+
+```bash
+node scripts/publish-content.mjs content/research-guide.bn.md --local
+NODE_USE_ENV_PROXY=1 node scripts/publish-content.mjs content/research-guide.bn.md --remote   # needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID
+```
+
+The script reads front matter (`locale`, `slug`, `title`, `excerpt`, `category`, `cover`, `tags` and `featured`). Running it again updates the same post, matched by language and slug.
+
 ### Multi-page posts
 
 To split a long post into pages, put this on its own line in the Markdown body:

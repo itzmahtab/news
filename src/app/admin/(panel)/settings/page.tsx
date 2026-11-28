@@ -4,6 +4,8 @@ import { Button, Field, Input, Textarea } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
 import { getSettings } from "@/lib/data/public";
 import { adminT } from "@/lib/admin/locale";
+import { getEnv } from "@/lib/cf";
+import { unsplashKey } from "@/lib/unsplash";
 
 export const metadata = { title: "Settings" };
 
@@ -12,6 +14,8 @@ export default async function Settings({ searchParams }: PageProps<"/admin/setti
   const { t } = await adminT();
   const sp = await searchParams;
   const s = await getSettings();
+  const hasKey = Boolean(await unsplashKey());
+  const fromSecret = Boolean(((await getEnv()) as unknown as { UNSPLASH_ACCESS_KEY?: string }).UNSPLASH_ACCESS_KEY);
   return (
     <>
       {sp.saved ? <Notice>{t.common.saved}</Notice> : null}
@@ -30,6 +34,22 @@ export default async function Settings({ searchParams }: PageProps<"/admin/setti
             <Field label={t.settings.titleBn} htmlFor="site_title_bn"><Input id="site_title_bn" name="site_title_bn" defaultValue={s.site_title_bn} required maxLength={80} /></Field>
             <Field label={t.settings.taglineBn} htmlFor="tagline_bn"><Input id="tagline_bn" name="tagline_bn" defaultValue={s.tagline_bn} maxLength={200} /></Field>
             <Field label={t.settings.aboutBn} htmlFor="about_bn"><Textarea id="about_bn" name="about_bn" defaultValue={s.about_bn} rows={6} maxLength={4000} /></Field>
+          </div>
+        </Section>
+        <Section title={t.settings.unsplash} className="lg:col-span-2">
+          <p className="mb-4 text-sm text-muted">{t.settings.unsplashHint}</p>
+          <p className="mb-4 font-mono text-xs">
+            {hasKey ? (fromSecret ? t.settings.unsplashSecret : t.settings.unsplashSet) : t.settings.unsplashNone}
+          </p>
+          <div className="flex flex-wrap items-end gap-4">
+            <Field label={t.settings.unsplashKey} htmlFor="unsplash_access_key" className="w-full max-w-md">
+              <Input id="unsplash_access_key" name="unsplash_access_key" type="password" autoComplete="off" placeholder={hasKey ? "••••••••••••" : ""} className="font-mono text-sm" />
+            </Field>
+            {hasKey && !fromSecret ? (
+              <label className="flex items-center gap-2 pb-3 text-sm font-medium">
+                <input type="checkbox" name="unsplash_clear" className="size-4 accent-[var(--pink)]" /> {t.common.delete}
+              </label>
+            ) : null}
           </div>
         </Section>
         <Section title={t.nav.settings} className="lg:col-span-2">

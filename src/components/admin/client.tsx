@@ -26,7 +26,7 @@ export function ConfirmButton({
   );
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, raw }: { text: string; label: string; raw?: boolean }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -34,7 +34,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       className={buttonClass("ghost", "sm")}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(new URL(text, location.origin).toString());
+          await navigator.clipboard.writeText(raw ? text : new URL(text, location.origin).toString());
           setDone(true);
           setTimeout(() => setDone(false), 1500);
         } catch {}

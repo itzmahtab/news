@@ -12,6 +12,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { isLocale, localeLabel, otherLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { extractToc, plainText, renderMarkdown, splitPages } from "@/lib/markdown";
+import { resolveUnsplash, unsplashRefsInMarkdown } from "@/lib/unsplash";
 
 function decode(slug: string) {
   try {
@@ -99,7 +100,8 @@ export default async function PostPage({ params, searchParams }: PageProps<"/[la
   if (requestedPage > pageCount) notFound();
   const pageNo = requestedPage;
   const pageBody = bodyPages[pageNo - 1];
-  const html = renderMarkdown(pageBody);
+  const photos = await resolveUnsplash(unsplashRefsInMarkdown(pageBody));
+  const html = renderMarkdown(pageBody, photos);
   const toc = extractToc(pageBody);
   const pageHref = (n: number) => `/${lang}/post/${post.slug}${n > 1 ? `?page=${n}` : ""}`;
   const alt = post.alternates.find((a) => a.locale !== lang);
@@ -163,10 +165,26 @@ export default async function PostPage({ params, searchParams }: PageProps<"/[la
           {post.cover_url ? (
             <div className="md:col-span-5">
               <div className={`plate plate-${post.category_color ?? "pink"} overflow-hidden rounded-[0.5rem] bg-surface-2 md:rotate-1`}>
-                <img src={post.cover_url} alt="" className="riso-img aspect-[4/3] w-full object-cover" fetchPriority="high" />
+                <img src={post.cover_url} alt={post.cover_credit?.alt ?? ""} className="riso-img aspect-[4/3] w-full object-cover" fetchPriority="high" />
               </div>
+              {post.cover_credit ? (
+                <p className="mt-3 text-right text-xs text-muted">
+                  Photo by{" "}
+                  <a href={post.cover_credit.authorUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 hover:text-pink-ink">
+                    {post.cover_credit.author}
+                  </a>{" "}
+                  on{" "}
+                  <a href={post.cover_credit.photoUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 hover:text-pink-ink">
+                    Unsplash
+                  </a>
+                </p>
+              ) : null}
             </div>
-          ) : null}
+          ) : (
+            <div className="hidden md:col-span-5 md:block" aria-hidden="true">
+              <div className={`plate plate-${post.category_color ?? "pink"} halftone aspect-[4/3] w-full rounded-[0.5rem] bg-[color-mix(in_srgb,var(--yellow)_35%,var(--surface-2))] text-pink md:rotate-1`} />
+            </div>
+          )}
         </header>
 
         <div className="grid gap-10 md:grid-cols-12">

@@ -35,6 +35,39 @@ function headingId(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Resolved Unsplash photo, as produced by lib/unsplash.ts (kept structural to stay client-safe). */
+export interface InlinePhoto {
+  url: string;
+  alt: string;
+  color: string | null;
+  author: string;
+  authorUrl: string;
+  photoUrl: string;
+}
+
+let currentPhotos: Map<string, InlinePhoto | null> | null = null;
+
+function unsplashKeyOf(href: string): string {
+  let q = href.slice("unsplash:".length);
+  try {
+    q = decodeURIComponent(q);
+  } catch {}
+  return q.replace(/[-_+]+/g, " ").trim().toLowerCase().slice(0, 100);
+}
+
+function figure(alt: string, photo: InlinePhoto | null | undefined): string {
+  const caption = escapeHtml(alt);
+  if (!photo) {
+    // No key / no match: a riso placeholder instead of a broken image.
+    return `<span class="riso-figure riso-figure--empty" role="img" aria-label="${caption}"><span class="riso-figure__ph halftone" aria-hidden="true"></span>${caption ? `<span class="riso-figure__cap">${caption}</span>` : ""}</span>`;
+  }
+  const bg = photo.color && /^#[0-9a-f]{6}$/i.test(photo.color) ? ` style="background:${photo.color}"` : "";
+  return (
+    `<span class="riso-figure"><img src="${escapeHtml(photo.url)}" alt="${caption || escapeHtml(photo.alt)}" loading="lazy" decoding="async"${bg}>` +
+    `<span class="riso-figure__cap">${caption ? `${caption} · ` : ""}Photo by <a href="${escapeHtml(photo.authorUrl)}" rel="noopener noreferrer nofollow" target="_blank">${escapeHtml(photo.author)}</a> on <a href="${escapeHtml(photo.photoUrl)}" rel="noopener noreferrer nofollow" target="_blank">Unsplash</a></span></span>`
+  );
+}
+
 const md = new Marked({
   gfm: true,
   breaks: false,
@@ -52,6 +85,7 @@ const md = new Marked({
       return `<a href="${escapeHtml(url)}"${t}${rel}>${text}</a>`;
     },
     image({ href, title, text }: Tokens.Image) {
+      if (href?.startsWith("unsplash:")) return figure(text, currentPhotos?.get(unsplashKeyOf(href)));
       const url = safeUrl(href);
       if (!url) return escapeHtml(text);
       const t = title ? ` title="${escapeHtml(title)}"` : "";
@@ -66,8 +100,13 @@ const md = new Marked({
   },
 });
 
-export function renderMarkdown(source: string): string {
-  return md.parse(source, { async: false }) as string;
+export function renderMarkdown(source: string, photos?: Map<string, InlinePhoto | null>): string {
+  currentPhotos = photos ?? null;
+  try {
+    return md.parse(source, { async: false }) as string;
+  } finally {
+    currentPhotos = null;
+  }
 }
 
 export interface TocItem {

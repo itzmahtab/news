@@ -28,7 +28,10 @@ export const coverUrlSchema = z
   .string()
   .trim()
   .max(500)
-  .refine((v) => v === "" || /^https:\/\/[^\s"'<>]+$/i.test(v) || /^\/media\/[a-z0-9/_.-]+$/i.test(v), "Invalid image URL")
+  .refine(
+    (v) => v === "" || /^https:\/\/[^\s"'<>]+$/i.test(v) || /^\/media\/[a-z0-9/_.-]+$/i.test(v) || /^unsplash:[a-z0-9_-]{2,100}$/i.test(v),
+    "Invalid image URL",
+  )
   .transform((v) => (v ? v : null));
 
 export const translationSchema = z.object({

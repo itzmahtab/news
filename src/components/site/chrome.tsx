@@ -33,6 +33,12 @@ export function SiteHeader({
           <span className="text-lg font-bold tracking-tight sm:text-xl">{title}</span>
         </Link>
         <nav aria-label={t.nav.categories} className="hidden items-center gap-1 lg:flex">
+          <Link
+            href={`/${locale}/blog`}
+            className="rounded-[0.5rem] bg-yellow px-3 py-2 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-pink hover:text-paper"
+          >
+            {t.nav.blog}
+          </Link>
           {categories.map((c) => (
             <Link
               key={c.id}
@@ -62,6 +68,9 @@ export function SiteHeader({
       </div>
       <nav aria-label={t.nav.categories} className="border-t border-line lg:hidden">
         <div className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
+          <Link href={`/${locale}/blog`} className="shrink-0 rounded-[0.5rem] bg-yellow px-3 py-1.5 text-sm font-semibold text-ink">
+            {t.nav.blog}
+          </Link>
           {categories.map((c) => (
             <Link
               key={c.id}

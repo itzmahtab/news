@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getDB } from "../cf";
 import type { Locale } from "../i18n/config";
+import { hydrateCovers, type UnsplashPhoto } from "../unsplash";
 
 export type InkColor = "pink" | "blue" | "yellow" | "mint";
 
@@ -29,6 +30,14 @@ export interface PostCard {
   category_name: string | null;
   category_color: InkColor | null;
   author_name: string;
+  /** Present when the cover came from the Unsplash API (credit shown on the post page). */
+  cover_credit?: UnsplashPhoto | null;
+}
+
+export type SortKey = "newest" | "oldest" | "popular" | "az";
+export const SORT_KEYS: SortKey[] = ["newest", "oldest", "popular", "az"];
+export function parseSort(v: unknown, fallback: SortKey = "newest"): SortKey {
+  return typeof v === "string" && (SORT_KEYS as string[]).includes(v) ? (v as SortKey) : fallback;
 }
 
 export interface PostFull extends PostCard {
@@ -62,7 +71,10 @@ const isLive = `p.status = 'published' AND p.published_at <= ?2`;
 
 export const getSettings = cache(async (): Promise<Record<string, string>> => {
   const db = await getDB();
-  const { results } = await db.prepare("SELECT key, value FROM settings").all<{ key: string; value: string }>();
+  // Secrets (e.g. the Unsplash access key) are never loaded into page props.
+  const { results } = await db
+    .prepare("SELECT key, value FROM settings WHERE key NOT LIKE '%_key' AND key NOT LIKE '%secret%'")
+    .all<{ key: string; value: string }>();
   return Object.fromEntries(results.map((r) => [r.key, r.value]));
 });
 
@@ -72,9 +84,24 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   return results;
 });
 
+const ORDER: Record<SortKey, string> = {
+  newest: "p.published_at DESC",
+  oldest: "p.published_at ASC",
+  popular: "views DESC, p.published_at DESC",
+  az: "t.title COLLATE NOCASE ASC",
+};
+
 export async function listPosts(
   locale: Locale,
-  opts: { limit: number; offset?: number; categoryId?: number; tagSlug?: string; q?: string; excludeId?: number },
+  opts: {
+    limit: number;
+    offset?: number;
+    categoryId?: number;
+    tagSlug?: string;
+    excludeId?: number;
+    year?: number;
+    sort?: SortKey;
+  },
 ): Promise<{ items: PostCard[]; total: number }> {
   const db = await getDB();
   const where: string[] = [isLive];
@@ -88,39 +115,83 @@ export async function listPosts(
     binds.push(opts.tagSlug);
     joinTag = ` JOIN post_tags pt ON pt.post_id = p.id JOIN tags tg ON tg.id = pt.tag_id AND tg.slug = ?${binds.length}`;
   }
-  if (opts.q) {
-    const like = `%${opts.q.replace(/[%_\\]/g, (m) => "\\" + m)}%`;
-    binds.push(like);
-    const i = binds.length;
-    where.push(`(t.title LIKE ?${i} ESCAPE '\\' OR t.excerpt LIKE ?${i} ESCAPE '\\' OR t.body LIKE ?${i} ESCAPE '\\')`);
+  if (opts.year) {
+    binds.push(Date.UTC(opts.year, 0, 1), Date.UTC(opts.year + 1, 0, 1));
+    where.push(`p.published_at >= ?${binds.length - 1} AND p.published_at < ?${binds.length}`);
   }
   if (opts.excludeId) {
     binds.push(opts.excludeId);
     where.push(`p.id != ?${binds.length}`);
   }
   const whereSql = where.join(" AND ");
+  const sort = opts.sort ?? "newest";
+  const views = sort === "popular" ? `, (SELECT COUNT(*) FROM page_views v WHERE v.post_id = p.id) AS views` : "";
   binds.push(opts.limit, opts.offset ?? 0);
   const [rows, count] = await db.batch([
     db
       .prepare(
-        `SELECT ${cardColumns(locale)} ${cardFrom}${joinTag} WHERE ${whereSql}
-         ORDER BY p.published_at DESC LIMIT ?${binds.length - 1} OFFSET ?${binds.length}`,
+        `SELECT ${cardColumns(locale)}${views} ${cardFrom}${joinTag} WHERE ${whereSql}
+         ORDER BY ${ORDER[sort]} LIMIT ?${binds.length - 1} OFFSET ?${binds.length}`,
       )
       .bind(...binds),
     db.prepare(`SELECT COUNT(*) AS n ${cardFrom}${joinTag} WHERE ${whereSql}`).bind(...binds.slice(0, -2)),
   ]);
   return {
-    items: rows.results as unknown as PostCard[],
+    items: await hydrateCovers(rows.results as unknown as PostCard[]),
     total: (count.results[0] as { n: number } | undefined)?.n ?? 0,
   };
 }
 
+/** Years that have published posts in this language (for the archive filter). */
+export async function postYears(locale: Locale): Promise<{ year: number; n: number }[]> {
+  const db = await getDB();
+  const { results } = await db
+    .prepare(
+      `SELECT CAST(strftime('%Y', p.published_at / 1000, 'unixepoch') AS INTEGER) AS year, COUNT(*) AS n
+       FROM posts p JOIN post_translations t ON t.post_id = p.id AND t.locale = ?1
+       WHERE ${isLive} GROUP BY year ORDER BY year DESC`,
+    )
+    .bind(locale, Date.now())
+    .all<{ year: number; n: number }>();
+  return results;
+}
+
+/** Live post counts per category for this language. */
+export async function categoryCounts(locale: Locale): Promise<Map<number, number>> {
+  const db = await getDB();
+  const { results } = await db
+    .prepare(
+      `SELECT p.category_id AS id, COUNT(*) AS n FROM posts p JOIN post_translations t ON t.post_id = p.id AND t.locale = ?1
+       WHERE ${isLive} AND p.category_id IS NOT NULL GROUP BY p.category_id`,
+    )
+    .bind(locale, Date.now())
+    .all<{ id: number; n: number }>();
+  return new Map(results.map((r) => [r.id, r.n]));
+}
+
+/** Most used tags in this language. */
+export async function popularTags(locale: Locale, limit = 24): Promise<{ slug: string; name: string; n: number }[]> {
+  const db = await getDB();
+  const { results } = await db
+    .prepare(
+      `SELECT tg.slug, tg.name, COUNT(*) AS n FROM tags tg
+       JOIN post_tags pt ON pt.tag_id = tg.id
+       JOIN posts p ON p.id = pt.post_id
+       JOIN post_translations t ON t.post_id = p.id AND t.locale = ?1
+       WHERE ${isLive} GROUP BY tg.id ORDER BY n DESC, tg.name LIMIT ?3`,
+    )
+    .bind(locale, Date.now(), limit)
+    .all<{ slug: string; name: string; n: number }>();
+  return results;
+}
+
 export async function getFeatured(locale: Locale): Promise<PostCard | null> {
   const db = await getDB();
-  return db
+  const row = await db
     .prepare(`SELECT ${cardColumns(locale)} ${cardFrom} WHERE ${isLive} ORDER BY p.featured DESC, p.published_at DESC LIMIT 1`)
     .bind(locale, Date.now())
     .first<PostCard>();
+  return row ? (await hydrateCovers([row]))[0] : null;
 }
 
 export const getPostBySlug = cache(async (locale: Locale, slug: string): Promise<PostFull | null> => {
@@ -137,8 +208,9 @@ export const getPostBySlug = cache(async (locale: Locale, slug: string): Promise
     db.prepare("SELECT tg.slug, tg.name FROM post_tags pt JOIN tags tg ON tg.id = pt.tag_id WHERE pt.post_id = ? ORDER BY tg.name").bind(post.id),
     db.prepare("SELECT locale, slug FROM post_translations WHERE post_id = ?").bind(post.id),
   ]);
+  const [withCover] = await hydrateCovers([post]);
   return {
-    ...post,
+    ...withCover,
     tags: tags.results as { slug: string; name: string }[],
     alternates: alts.results as { locale: Locale; slug: string }[],
   };

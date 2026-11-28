@@ -1,9 +1,9 @@
-import { ArrowLeft, ArrowRight, Inbox } from "lucide-react";
-import { ButtonLink, EmptyState } from "@/components/ui";
+import { Inbox } from "lucide-react";
+import { EmptyState } from "@/components/ui";
 import type { PostCard as Post } from "@/lib/data/public";
-import { formatNumber } from "@/lib/format";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { Pager } from "./pager";
 import { PostCard } from "./post-card";
 
 export function Listing({
@@ -38,23 +38,7 @@ export function Listing({
           <PostCard key={p.id} post={p} locale={locale} t={t} className={i % 3 === 0 ? "md:col-span-6" : "md:col-span-3"} />
         ))}
       </div>
-      {pages > 1 ? (
-        <nav className="mt-14 flex items-center justify-between gap-4" aria-label="Pagination">
-          {page > 1 ? (
-            <ButtonLink href={hrefFor(page - 1)} variant="ghost">
-              <ArrowLeft /> {t.home.newer}
-            </ButtonLink>
-          ) : <span />}
-          <span className="font-mono text-sm text-muted">
-            {formatNumber(page, locale)} / {formatNumber(pages, locale)}
-          </span>
-          {page < pages ? (
-            <ButtonLink href={hrefFor(page + 1)} variant="ghost">
-              {t.home.more} <ArrowRight />
-            </ButtonLink>
-          ) : <span />}
-        </nav>
-      ) : null}
+      <Pager page={page} pages={pages} hrefFor={hrefFor} locale={locale} t={t} />
     </>
   );
 }
