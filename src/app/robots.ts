@@ -1,12 +1,10 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/lib/env";
+import { siteUrl } from "@/lib/cf";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const base = await siteUrl();
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${env.SITE_URL.replace(/\/$/, "")}/sitemap.xml`,
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }],
+    sitemap: `${base}/sitemap.xml`,
   };
 }

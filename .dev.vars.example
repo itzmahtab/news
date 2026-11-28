@@ -1,0 +1,2 @@
+HASH_SALT=change-me-to-a-long-random-string
+SETUP_TOKEN=change-me-one-time-setup-token

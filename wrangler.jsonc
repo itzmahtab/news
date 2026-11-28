@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kalikagoj-blog",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "kalikagoj-blog" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kalikagoj-db",
+      "database_id": "986a5a22-1bb7-4b6f-b494-40ab69904289",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "kalikagoj-media" }
+  ],
+  "routes": [
+    { "pattern": "blog.coutechnova.xyz", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://blog.coutechnova.xyz"
+  },
+  // Secrets (set with `wrangler secret put`): HASH_SALT, SETUP_TOKEN
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "workers_dev": true,
+  "preview_urls": false
+}

@@ -1,165 +1,251 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-public-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: var(--font-fraunces);
-
-  --color-ink: var(--ink);
-  --color-paper: var(--paper);
-  --color-signal: var(--signal);
-  --color-slate: var(--slate);
-  --color-wire-red: var(--wire-red);
-  --color-deep-teal: var(--deep-teal);
-
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
-
+/* ---- Risograph tokens (design.md) ---------------------------------- */
 :root {
-  --ink: #0f1729;
-  --paper: #f6f7f5;
-  --signal: #e8a33d;
-  --slate: #5b6472;
-  --wire-red: #d64545;
-  --deep-teal: #1f5f5b;
+  --paper: #fdfbf6;
+  --ink: #1c1c5e;
+  --pink: #e63e85;
+  --blue: #0078bf;
+  --yellow: #ffe800;
+  --mint: #00a95c;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--paper);
-  --card-foreground: var(--ink);
-  --popover: var(--paper);
-  --popover-foreground: var(--ink);
-  --primary: var(--signal);
-  --primary-foreground: var(--ink);
-  --secondary: #e7e9e6;
-  --secondary-foreground: var(--ink);
-  --muted: #e7e9e6;
-  --muted-foreground: var(--slate);
-  --accent: #e7e9e6;
-  --accent-foreground: var(--ink);
-  --destructive: var(--wire-red);
-  --destructive-foreground: var(--paper);
-  --border: var(--slate);
-  --input: var(--slate);
-  --ring: var(--signal);
-  --chart-1: var(--deep-teal);
-  --chart-2: #8a6d3b;
-  --chart-3: #46618c;
-  --chart-4: #7d648f;
-  --chart-5: #55805e;
-  --radius: 0.125rem;
-  --sidebar: var(--paper);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--slate);
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: #e7e9e6;
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--slate);
-  --sidebar-ring: var(--signal);
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --muted: #5a5a86;
+  --line: rgba(28, 28, 94, 0.18);
+  --surface: #ffffff;
+  --surface-2: #f5f1e6;
+  --danger: #c42b2b;
+  --pink-ink: #c72a6c; /* AA on paper for text */
+  --blue-ink: #00609a;
+  --grain-opacity: 0.22;
 }
 
 .dark {
-  --background: var(--ink);
-  --foreground: var(--paper);
-  --card: #111b30;
-  --card-foreground: var(--paper);
-  --popover: #111b30;
-  --popover-foreground: var(--paper);
-  --primary: var(--signal);
-  --primary-foreground: var(--ink);
-  --secondary: #1d2941;
-  --secondary-foreground: var(--paper);
-  --muted: #1d2941;
-  --muted-foreground: #98a2b0;
-  --accent: #1d2941;
-  --accent-foreground: var(--paper);
-  --destructive: #e05454;
-  --destructive-foreground: var(--paper);
-  --border: #35435d;
-  --input: #35435d;
-  --ring: var(--signal);
-  --radius: 0.125rem;
-  --sidebar: var(--ink);
-  --sidebar-foreground: var(--paper);
-  --sidebar-primary: #35435d;
-  --sidebar-primary-foreground: var(--paper);
-  --sidebar-accent: #1d2941;
-  --sidebar-accent-foreground: var(--paper);
-  --sidebar-border: #35435d;
-  --sidebar-ring: var(--signal);
+  --bg: #12123a;
+  --fg: #f3efe3;
+  --muted: #b6b4d6;
+  --line: rgba(243, 239, 227, 0.18);
+  --surface: #1b1b4a;
+  --surface-2: #232358;
+  --pink-ink: #ff7ab2;
+  --blue-ink: #5cc0ff;
+  --danger: #ff7a7a;
+  --grain-opacity: 0.12;
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-pink: var(--pink);
+  --color-blue: var(--blue);
+  --color-yellow: var(--yellow);
+  --color-mint: var(--mint);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-danger: var(--danger);
+  --color-pink-ink: var(--pink-ink);
+  --color-blue-ink: var(--blue-ink);
+
+  --font-sans: var(--font-work-sans), var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-hind), var(--font-work-sans), sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-riso: 0.5rem;
 }
 
-@keyframes signal-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+/* ---- Base ---------------------------------------------------------- */
+html {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  min-height: 100dvh;
+}
+html[lang="bn"] body {
+  font-family: var(--font-bangla);
+  line-height: 1.75;
+}
+html[lang="bn"] .tracking-tight,
+html[lang="bn"] .tracking-wide,
+html[lang="bn"] .tracking-wider {
+  letter-spacing: 0; /* letter-spacing breaks the Bangla headstroke */
 }
 
-.signal-marquee-track {
-  animation: signal-marquee 40s linear infinite;
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .signal-marquee-track {
-    animation: none;
-  }
-  .signal-marquee {
-    overflow-x: auto;
-  }
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
 }
+
+/* Paper grain: SVG turbulence multiplied over everything. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 500;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.37 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .grain::after {
+  mix-blend-mode: screen;
+}
+
+/* Misregistered two-ink headline: pink + blue offset plates, multiplied. */
+.misreg {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+.misreg::before,
+.misreg::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.misreg::before {
+  color: var(--pink);
+  transform: translate(-3px, 2px);
+  opacity: 0.85;
+}
+.misreg::after {
+  color: var(--blue);
+  transform: translate(3px, -1px);
+  opacity: 0.7;
+}
+.dark .misreg::before,
+.dark .misreg::after {
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+/* Halftone dot field for decorative blocks. */
+.halftone {
+  background-image: radial-gradient(currentColor 1.2px, transparent 1.3px);
+  background-size: 9px 9px;
+}
+
+/* Ink-image: duotone feel on covers. */
+.riso-img {
+  filter: contrast(1.05) saturate(0.85);
+  mix-blend-mode: multiply;
+}
+.dark .riso-img {
+  mix-blend-mode: normal;
+  filter: saturate(0.8) brightness(0.9);
+}
+
+/* Offset "second plate" shadow used for cards and buttons. */
+.plate {
+  box-shadow: 5px 5px 0 0 var(--plate, var(--pink));
+}
+.plate-blue { --plate: var(--blue); }
+.plate-yellow { --plate: var(--yellow); }
+.plate-mint { --plate: var(--mint); }
+.plate-pink { --plate: var(--pink); }
+
+/* Rough stamp edge for badges. */
+.stamp {
+  clip-path: polygon(2% 6%, 98% 0, 100% 90%, 3% 100%);
+}
+
+/* ---- Long-form prose ---------------------------------------------- */
+.prose-riso {
+  max-width: 72ch;
+  font-size: 1.0625rem;
+}
+.prose-riso > * + * { margin-top: 1.1em; }
+.prose-riso h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2em;
+  padding-left: 0.6rem;
+  border-left: 6px solid var(--pink);
+}
+.prose-riso h3 { font-size: 1.2rem; font-weight: 700; margin-top: 1.6em; }
+.prose-riso h4 { font-size: 1.05rem; font-weight: 600; margin-top: 1.4em; }
+.prose-riso a {
+  color: var(--blue-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: color 150ms;
+}
+.prose-riso a:hover { color: var(--pink-ink); }
+.prose-riso ul { list-style: square; padding-left: 1.4rem; }
+.prose-riso ol { list-style: decimal; padding-left: 1.4rem; }
+.prose-riso li + li { margin-top: 0.35em; }
+.prose-riso li::marker { color: var(--pink); }
+.prose-riso blockquote {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 1rem 1.25rem;
+  background: color-mix(in srgb, var(--yellow) 55%, transparent);
+  color: var(--ink);
+  border-radius: 0.5rem;
+  mix-blend-mode: multiply;
+}
+.dark .prose-riso blockquote { mix-blend-mode: normal; background: color-mix(in srgb, var(--yellow) 85%, transparent); }
+.prose-riso code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prose-riso pre {
+  font-family: var(--font-mono);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1rem 1.2rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.dark .prose-riso pre { background: #08082a; }
+.prose-riso pre code { background: none; padding: 0; color: inherit; }
+.prose-riso img { border-radius: 0.5rem; max-width: 100%; height: auto; }
+.prose-riso hr { border: 0; border-top: 2px dashed var(--line); margin: 2.5em 0; }
+.prose-riso table { width: 100%; border-collapse: collapse; font-size: 0.95rem; display: block; overflow-x: auto; }
+.prose-riso th, .prose-riso td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; }
+
+/* ---- Skeleton shimmer (no spinners) ------------------------------- */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: 0.5rem;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* JetBrains Mono has no Bengali glyphs: use the Bangla face for "mono" metadata. */
+html[lang="bn"] .font-mono {
+  font-family: var(--font-bangla);
+  letter-spacing: 0;
+}
+html[lang="bn"] .prose-riso code,
+html[lang="bn"] .prose-riso pre { font-family: var(--font-mono); }
