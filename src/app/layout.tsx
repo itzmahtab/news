@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s — Signal",
   },
   description:
-    "Live headlines across seven verticals from free public feeds, linking to original reporting.",
+    "Live headlines across eight sections from free public feeds, linking to original reporting.",
   openGraph: {
     siteName: "Signal",
     type: "website",

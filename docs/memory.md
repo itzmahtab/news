@@ -12,6 +12,9 @@
 - Known: unknown `/[slug]` renders the 404 UI (noindex) but with HTTP 200 in prod (streamed metadata) — pre-existing Next 16 behavior, not fixed.
 - Tests: 71 green (feed parsing fixtures, provider merge/failure/pagination with mocked fetch, timeAgo). Live feeds could not be hit from the cloud sandbox (network policy); verified with a mocked fetch.
 
+- **8th section `scholarships`** (fully funded study in Europe/USA): scholarship-site WordPress feeds + Google News; `mustMatch` filters (study terms AND Europe/USA terms) on publisher feeds; `maxAgeDays: 60`.
+- **Deployed** to Vercel project `signal-news` → https://signal-news-bice.vercel.app (CLI deploy, not yet Git-connected). `SITE_URL` set in Vercel production env.
+
 ## Status (last updated: 2026-09-20 — session 3)
 
 **Project:** Signal — AI-assisted news platform, 7 verticals, $0/mo stack.

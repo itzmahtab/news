@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-2">
           <span className="font-heading text-xl font-semibold">Signal</span>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Headlines across seven verticals, refreshed every few minutes from
+            Headlines across eight sections, refreshed every few minutes from
             free public feeds. Every story links to its original publisher.
           </p>
         </div>

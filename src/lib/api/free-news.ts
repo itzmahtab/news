@@ -101,7 +101,9 @@ async function fetchVertical(slug: VerticalSlug): Promise<NewsItem[]> {
   ];
 
   const results = await Promise.all(jobs);
-  const primary = results.slice(0, -1).flat();
+  const matches = (e: FeedEntry) =>
+    (sources.mustMatch ?? []).every((re) => re.test(`${e.title} ${e.description}`));
+  const primary = results.slice(0, -1).flat().filter(matches);
   const google = results.at(-1) ?? [];
 
   const merged = dedupeEntries([
@@ -110,8 +112,8 @@ async function fetchVertical(slug: VerticalSlug): Promise<NewsItem[]> {
     ...sortByDateDesc(google),
   ]);
 
-  // Drop anything that looks stale (older than 14 days) when we have enough.
-  const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+  // Drop anything that looks stale when we have enough fresh stories.
+  const cutoff = Date.now() - (sources.maxAgeDays ?? 14) * 24 * 60 * 60 * 1000;
   const fresh = merged.filter(
     (e) => !e.publishedAt || new Date(e.publishedAt).getTime() >= cutoff,
   );

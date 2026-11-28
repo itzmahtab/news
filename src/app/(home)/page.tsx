@@ -10,9 +10,9 @@ import { NewsCard } from "@/components/site/news-card";
 import { EmptyState } from "@/components/site/empty-state";
 
 export const metadata: Metadata = {
-  title: { absolute: "Signal — the day's news across seven verticals" },
+  title: { absolute: "Signal — news, markets, sports, culture & scholarships" },
   description:
-    "Live headlines across AI & technology, jobs, markets, sports, celebrity, movies, and anime — from free public feeds, linking to original reporting.",
+    "Live headlines across AI & technology, jobs, markets, sports, celebrity, movies, anime, and fully funded scholarships in Europe and the USA — from free public feeds, linking to original reporting.",
 };
 
 export default async function Home() {

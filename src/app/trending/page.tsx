@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/site/empty-state";
 
 export const metadata: Metadata = {
   title: "Trending",
-  description: "The freshest signal across all seven verticals.",
+  description: "The freshest signal across every section.",
 };
 
 export default async function TrendingPage() {
@@ -37,7 +37,7 @@ export default async function TrendingPage() {
           Trending
         </h1>
         <p className="mt-1 text-muted-foreground">
-          The freshest signal across all seven verticals.
+          The freshest signal across every section.
         </p>
       </header>
 

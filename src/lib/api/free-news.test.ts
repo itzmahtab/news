@@ -66,3 +66,38 @@ describe("fetchCategoryNews", () => {
     expect(page2.items[0].url).not.toBe(page1.items[0].url);
   });
 });
+
+describe("scholarships vertical", () => {
+  it("keeps only Europe/USA study opportunities from publisher feeds", async () => {
+    const feed = (items: string[]) =>
+      `<rss><channel><title>F</title>${items
+        .map(
+          (t, i) =>
+            `<item><title>${t}</title><link>https://s.com/${encodeURIComponent(t)}${i}</link><pubDate>${new Date().toUTCString()}</pubDate></item>`,
+        )
+        .join("")}</channel></rss>`;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        textResponse(
+          200,
+          url.includes("news.google.com")
+            ? feed([])
+            : feed([
+                "DAAD Fully Funded PhD Scholarships in Germany 2027",
+                "Fulbright Foreign Student Program in the USA",
+                "Fully funded scholarships in Japan",
+                "Best laptops of the year in the UK",
+              ]),
+        ),
+      ),
+    );
+
+    const { items } = await fetchCategoryNews("scholarships", 1, 50);
+    const titles = new Set(items.map((i) => i.title));
+    expect(titles.has("DAAD Fully Funded PhD Scholarships in Germany 2027")).toBe(true);
+    expect(titles.has("Fulbright Foreign Student Program in the USA")).toBe(true);
+    expect(titles.has("Fully funded scholarships in Japan")).toBe(false);
+    expect(titles.has("Best laptops of the year in the UK")).toBe(false);
+  });
+});

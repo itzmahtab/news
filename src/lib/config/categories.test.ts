@@ -11,8 +11,8 @@ const VALID_MEDIA_STACK_CATEGORIES = new Set([
 ]);
 
 describe("categories config", () => {
-  it("defines exactly seven verticals", () => {
-    expect(categories).toHaveLength(7);
+  it("defines exactly eight verticals", () => {
+    expect(categories).toHaveLength(8);
   });
 
   it("has unique slugs", () => {
@@ -40,12 +40,12 @@ describe("categories config", () => {
     }
   });
 
-  it("sets keywords exactly on the three keyword verticals", () => {
+  it("sets keywords exactly on the keyword verticals", () => {
     const withKeywords = categories
       .filter((c) => c.mediaStack.keywords)
       .map((c) => c.slug)
       .sort();
-    expect(withKeywords).toEqual(["anime", "jobs", "movies"]);
+    expect(withKeywords).toEqual(["anime", "jobs", "movies", "scholarships"]);
   });
 
   it("covers the four backbone verticals without keywords", () => {

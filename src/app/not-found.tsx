@@ -9,7 +9,7 @@ export default function NotFound() {
       </h1>
       <p className="max-w-md text-muted-foreground">
         The story or address you followed doesn&apos;t exist. Head back to the
-        front page for the latest across all seven verticals.
+        front page for the latest across every section.
       </p>
       <Link
         href="/"

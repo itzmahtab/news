@@ -31,6 +31,8 @@ const SUGGESTIONS = [
   "One Piece",
   "layoffs",
   "Taylor Swift",
+  "Fully funded PhD Germany",
+  "Fulbright",
 ];
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {

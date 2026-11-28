@@ -16,7 +16,19 @@ export interface VerticalSources {
   googleNewsQuery: string;
   /** Pull the Hacker News front page into this vertical. */
   hackerNews?: boolean;
+  /**
+   * Publisher-feed entries must match every pattern (title + description).
+   * Google News results are already query-targeted and skip this filter.
+   */
+  mustMatch?: RegExp[];
+  /** Drop stories older than this when enough fresh ones exist (default 14). */
+  maxAgeDays?: number;
 }
+
+const STUDY_TERMS =
+  /\b(scholarships?|fellowships?|funded|stipend|tuition|bursary|grants?|ph\.?d|doctoral|master'?s|msc|mba|postdoc|studentships?|erasmus|fulbright|chevening|daad)\b/i;
+const EUROPE_USA_TERMS =
+  /\b(europe(an)?|eu|erasmus|usa|u\.s\.?|us|united states|america(n)?|uk|united kingdom|britain|england|scotland|ireland|germany|german|daad|france|french|netherlands|dutch|belgium|sweden|swedish|norway|denmark|finland|switzerland|swiss|eth zurich|austria|italy|spain|portugal|poland|czech|hungary|fulbright|chevening|rhodes|gates cambridge|oxford|cambridge|harvard|stanford|mit|yale|princeton|columbia)\b/i;
 
 export const verticalSources: Record<VerticalSlug, VerticalSources> = {
   "ai-tech": {
@@ -70,6 +82,18 @@ export const verticalSources: Record<VerticalSlug, VerticalSources> = {
     ],
     googleNewsQuery: "anime when:3d",
   },
+  scholarships: {
+    feeds: [
+      { name: "Scholars4Dev", url: "https://www.scholars4dev.com/feed/" },
+      { name: "Opportunity Desk", url: "https://opportunitydesk.org/category/scholarships/feed/" },
+      { name: "Scholarship Positions", url: "https://scholarship-positions.com/feed/" },
+      { name: "Opportunities for Africans", url: "https://www.opportunitiesforafricans.com/category/scholarships/feed/" },
+    ],
+    googleNewsQuery:
+      '"fully funded" (scholarship OR fellowship OR PhD OR masters) (Europe OR USA OR UK OR Germany OR "United States") when:30d',
+    mustMatch: [STUDY_TERMS, EUROPE_USA_TERMS],
+    maxAgeDays: 60,
+  },
 };
 
 export function googleNewsSearchUrl(query: string): string {
@@ -96,6 +120,7 @@ export function hackerNewsSearchUrl(query: string): string {
 
 /** Keyword hints to guess a vertical for free-text search results. */
 export const verticalKeywords: Record<VerticalSlug, string[]> = {
+  scholarships: ["scholarship", "scholarships", "fully funded", "fellowship", "phd", "masters", "erasmus", "fulbright", "chevening", "daad", "study abroad", "admission", "university"],
   anime: ["anime", "manga", "crunchyroll", "studio ghibli", "one piece", "isekai"],
   movies: ["movie", "film", "box office", "trailer", "director", "oscar", "cinema", "netflix", "sequel"],
   jobs: ["hiring", "layoff", "layoffs", "jobs", "job market", "unemployment", "workers", "career", "recruit"],

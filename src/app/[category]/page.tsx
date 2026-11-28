@@ -14,7 +14,7 @@ interface CategoryPageProps {
   searchParams: Promise<{ page?: string }>;
 }
 
-// Only the seven configured verticals exist; anything else is a real 404.
+// Only the configured verticals exist; anything else is a real 404.
 export const dynamicParams = false;
 
 export function generateStaticParams() {

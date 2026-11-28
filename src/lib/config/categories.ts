@@ -14,7 +14,8 @@ export type VerticalSlug =
   | "sports"
   | "celebrity"
   | "movies"
-  | "anime";
+  | "anime"
+  | "scholarships";
 
 export interface CategoryConfig {
   slug: VerticalSlug;
@@ -84,6 +85,18 @@ export const categories: CategoryConfig[] = [
     publishMode: "review",
     color: "#2e6e7e",
     mediaStack: { categories: ["entertainment"], keywords: "anime" },
+  },
+  {
+    slug: "scholarships",
+    name: "Scholarships",
+    description:
+      "Fully funded master's, PhD and fellowship opportunities in Europe and the USA.",
+    publishMode: "review",
+    color: "#2f6b45",
+    mediaStack: {
+      categories: ["general"],
+      keywords: "fully funded scholarship",
+    },
   },
 ];
 
