@@ -2,12 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Fallback config: static assets served from R2 (see cloudflare/r2-assets-entry.ts).
   // Use `pnpm deploy:r2` only where the normal `pnpm deploy` asset upload is blocked.
-  "name": "kalikagoj-blog",
+  "name": "mahtabmahi-blog",
   "main": "cloudflare/r2-assets-entry.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "kalikagoj-blog" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "mahtabmahi-blog" }
   ],
   "d1_databases": [
     {

@@ -15,7 +15,7 @@ The design follows the Risograph Zine system: paper `#FDFBF6`, ink `#1C1C5E`, fl
                     │  HTTPS (blog.coutechnova.xyz, Cloudflare edge)
                     ▼
  ┌─────────────────────────────────────────────────────────┐
- │  Cloudflare Worker  "kalikagoj-blog"  (Next.js 16 via   │
+ │  Cloudflare Worker  "mahtabmahi-blog" (Next.js 16 via   │
  │  OpenNext)                                              │
  │                                                         │
  │  proxy.ts ── locale routing (/ → /en|/bn), CSP nonce,   │
